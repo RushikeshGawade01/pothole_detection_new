@@ -1,0 +1,64 @@
+{
+  "info": {
+    "name": "Pothole Smart Assignment API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "http://localhost:8000/health",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Upload",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "image", "type": "file", "src": "" },
+            { "key": "latitude", "value": "12.9716", "type": "text" },
+            { "key": "longitude", "value": "77.5946", "type": "text" },
+            { "key": "user_id", "value": "1", "type": "text" }
+          ]
+        },
+        "url": {
+          "raw": "http://localhost:8000/upload",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["upload"]
+        }
+      }
+    },
+    {
+      "name": "Add Contractor",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"RoadFix Team A\",\n  \"phone\": \"9876543210\",\n  \"latitude\": 12.96,\n  \"longitude\": 77.60,\n  \"active\": true\n}"
+        },
+        "url": {
+          "raw": "http://localhost:8000/admin/contractors",
+          "protocol": "http",
+          "host": ["localhost"],
+          "port": "8000",
+          "path": ["admin", "contractors"]
+        }
+      }
+    }
+  ]
+}

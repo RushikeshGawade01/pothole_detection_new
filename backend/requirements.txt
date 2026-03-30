@@ -1,0 +1,9 @@
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+sqlalchemy==2.0.35
+pymysql==1.1.1
+python-multipart==0.0.12
+pydantic-settings==2.5.2
+ultralytics==8.3.0
+opencv-python==4.10.0.84
+numpy==1.26.4

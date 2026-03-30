@@ -1,0 +1,6 @@
+path: D:\pothole_detection\ml_model\data
+train: images/train
+val: images/val
+test: images/test
+names:
+- pothole

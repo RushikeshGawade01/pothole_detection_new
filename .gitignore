@@ -1,0 +1,80 @@
+# -----------------------------
+# OS / editor
+# -----------------------------
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# -----------------------------
+# Python (global)
+# -----------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.pyre/
+.hypothesis/
+.coverage
+.coverage.*
+htmlcov/
+
+# Virtual environments
+.venv/
+venv/
+env/
+ENV/
+
+# -----------------------------
+# Backend
+# -----------------------------
+backend/.env
+backend/.env.*
+!backend/.env.example
+
+# Local runtime output storage
+backend/storage/uploads/*
+backend/storage/outputs/*
+!backend/storage/uploads/.gitkeep
+!backend/storage/outputs/.gitkeep
+
+# -----------------------------
+# Frontend (Vite / Node)
+# -----------------------------
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
+
+# Package manager logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# -----------------------------
+# ML model outputs
+# -----------------------------
+ml_model/runs/
+ml_model/artifacts/*
+!ml_model/artifacts/.gitkeep
+
+# Dataset caches created by Ultralytics
+ml_model/data/labels/*.cache
+
+# Common model checkpoints/weights (keep local by default)
+ml_model/*.pt
+ml_model/*.onnx
+ml_model/*.engine
+ml_model/*.torchscript
+
+# -----------------------------
+# Local env/config leftovers
+# -----------------------------
+*.env
+*.env.local

@@ -25,9 +25,13 @@ htmlcov/
 
 # Virtual environments
 .venv/
+.venv*/
 venv/
+venv*/
 env/
+env*/
 ENV/
+ENV*/
 
 # -----------------------------
 # Backend
@@ -41,6 +45,10 @@ backend/storage/uploads/*
 backend/storage/outputs/*
 !backend/storage/uploads/.gitkeep
 !backend/storage/outputs/.gitkeep
+backend/logs/
+backend/.tmp/
+backend/.ultralytics/
+backend/pothole.db
 
 # -----------------------------
 # Frontend (Vite / Node)
@@ -50,6 +58,7 @@ frontend/dist/
 frontend/.env
 frontend/.env.*
 !frontend/.env.example
+frontend/logs/
 
 # Package manager logs
 npm-debug.log*
@@ -62,16 +71,22 @@ pnpm-debug.log*
 # -----------------------------
 ml_model/runs/
 ml_model/artifacts/*
+!ml_model/artifacts/best.pt
+!ml_model/artifacts/training_logs.csv
+!ml_model/artifacts/evaluation_metrics.json
+!ml_model/artifacts/confusion_matrix.png
 !ml_model/artifacts/.gitkeep
 
 # Dataset caches created by Ultralytics
 ml_model/data/labels/*.cache
+ml_model/data/images/**/*.npy
 
 # Common model checkpoints/weights (keep local by default)
 ml_model/*.pt
 ml_model/*.onnx
 ml_model/*.engine
 ml_model/*.torchscript
+ml_model/*.log
 
 # -----------------------------
 # Local env/config leftovers

@@ -10,6 +10,9 @@
   --accent-deep: #c2410c;
   --stroke: #dbe2ea;
   --success: #166534;
+  --success-soft: rgba(22, 101, 52, 0.12);
+  --danger: #b42318;
+  --danger-soft: #fee4e2;
 }
 
 * {
@@ -98,6 +101,17 @@ button:hover {
   background: #0f172a;
 }
 
+button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+  transform: none;
+}
+
+button:disabled:hover {
+  background: var(--accent);
+  transform: none;
+}
+
 .card {
   background: var(--panel);
   border-radius: 16px;
@@ -164,6 +178,268 @@ pre {
   font-weight: 700;
 }
 
+.verdict-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.86));
+}
+
+.submissions-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.98), rgba(255, 255, 255, 0.9));
+}
+
+.verdict-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, var(--accent), #ffd166);
+}
+
+.submissions-card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: linear-gradient(90deg, #102542, #2b5876, #ffd166);
+}
+
+.verdict-card.is-detected::before {
+  background: linear-gradient(90deg, #f97316, var(--accent-deep));
+}
+
+.verdict-card.is-clear::before {
+  background: linear-gradient(90deg, #22c55e, var(--success));
+}
+
+.verdict-card.is-loading::before {
+  background: linear-gradient(90deg, #ffd166, var(--accent), #102542);
+  background-size: 200% 100%;
+  animation: verdict-glow 1.6s linear infinite;
+}
+
+.verdict-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.verdict-header h3 {
+  margin: 6px 0 0;
+  font-size: 28px;
+}
+
+.submissions-header button {
+  align-self: center;
+}
+
+.verdict-badge {
+  align-self: center;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.verdict-badge.detected {
+  background: rgba(249, 115, 22, 0.14);
+  color: var(--accent-deep);
+}
+
+.verdict-badge.clear {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.verdict-copy {
+  margin: 14px 0 0;
+  max-width: 62ch;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.verdict-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.verdict-metric {
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(219, 226, 234, 0.95);
+  border-radius: 14px;
+  padding: 14px;
+}
+
+.metric-label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.verdict-metric strong {
+  display: block;
+  font-size: 20px;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.verdict-loader {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+  padding-top: 12px;
+}
+
+.loader-orbit {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle, rgba(249, 115, 22, 0.18) 0 24%, transparent 25%);
+}
+
+.loader-core {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), #ffd166);
+  box-shadow: 0 0 0 10px rgba(249, 115, 22, 0.12);
+}
+
+.loader-ring {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 3px solid rgba(16, 37, 66, 0.12);
+  border-top-color: var(--accent);
+  border-right-color: #ffd166;
+  animation: spin 1s linear infinite;
+}
+
+.loader-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.loader-copy {
+  margin: 6px 0 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.verdict-empty {
+  padding-top: 12px;
+}
+
+.verdict-empty p:first-child {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.verdict-error {
+  margin-top: 16px;
+  border-radius: 14px;
+  padding: 14px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.submission-list {
+  margin-top: 18px;
+  display: grid;
+  gap: 14px;
+}
+
+.submission-item {
+  position: relative;
+  border-radius: 18px;
+  border: 1px solid rgba(219, 226, 234, 0.95);
+  padding: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92), rgba(244, 241, 222, 0.56));
+  box-shadow: 0 8px 24px rgba(16, 36, 66, 0.08);
+}
+
+.submission-item::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  border-radius: 18px 0 0 18px;
+  background: linear-gradient(180deg, var(--accent), #ffd166);
+}
+
+.submission-item.is-clear::before {
+  background: linear-gradient(180deg, #22c55e, var(--success));
+}
+
+.submission-topline {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.submission-title {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.submission-caption {
+  margin: 4px 0 0;
+  color: var(--muted);
+}
+
+.submission-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.submission-status {
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: rgba(16, 37, 66, 0.08);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.submission-grid {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+}
+
+.submissions-loader {
+  margin-top: 12px;
+}
+
 @keyframes fade-slide {
   from {
     opacity: 0;
@@ -175,6 +451,24 @@ pre {
   }
 }
 
+@keyframes spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes verdict-glow {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 200% 50%;
+  }
+}
+
 @media (max-width: 768px) {
   h1 {
     font-size: 24px;
@@ -182,5 +476,17 @@ pre {
 
   .app-shell {
     padding: 16px 12px 24px;
+  }
+
+  .verdict-header h3 {
+    font-size: 24px;
+  }
+
+  .verdict-loader {
+    grid-template-columns: 1fr;
+  }
+
+  .submission-topline {
+    flex-direction: column;
   }
 }

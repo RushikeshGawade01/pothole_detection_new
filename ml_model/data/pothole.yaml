@@ -1,4 +1,4 @@
-path: D:\pothole_detection\ml_model\data
+path: E:\potholerbg\pothole_detection_new\ml_model\data
 train: images/train
 val: images/val
 test: images/test

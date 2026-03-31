@@ -1,125 +1,209 @@
 # AI-Based Pothole Detection & Smart Assignment System
 
-This project detects potholes from uploaded road images and automatically assigns the best contractor based on distance and workload.
+This project detects potholes from uploaded road images, estimates severity, and assigns the best contractor based on distance and workload.
 
 ## Project Structure
 
-- `backend/` FastAPI application + assignment engine + DB integration
-- `frontend/` React app for User, Contractor, Admin panels
-- `ml_model/` YOLOv8 training/evaluation scripts and model artifacts
-- `dataset/` source images and XML annotations
-- `sql/` schema creation SQL
-- `docs/` setup, DB, testing, and learning guides
+- `backend/` FastAPI API, detection flow, assignment engine, DB integration
+- `frontend/` React + Vite UI for User, Contractor, and Admin panels
+- `ml_model/` YOLOv8 dataset prep, training, evaluation, and artifacts
+- `dataset/` raw images and VOC XML annotations
+- `sql/` database schema
+- `docs/` extra guides for DB setup, testing, and explanations
 - `postman/` sample API collection
 
-## Part 1: ML Model (YOLOv8)
+## Prerequisites
 
-### Step 1: Install ML dependencies
+- Python `3.12` recommended
+- Node.js `18+`
+- npm
+- Optional: NVIDIA GPU + CUDA for faster training
+- Optional: MySQL if you want to use MySQL instead of local SQLite
 
-```bash
-cd ml_model
-pip install -r requirements.txt
+## Quick Start On A Fresh Laptop
+
+Use this path if the repo already contains `ml_model/artifacts/best.pt` and you want to run the app without retraining.
+
+### 1. Clone or pull the repo
+
+```powershell
+git clone <repo-url>
+cd pothole_detection_new
 ```
 
-### Step 2: Prepare dataset (VOC XML -> YOLO + train/val/test split)
+Or, if you already cloned it:
 
-```bash
-python scripts/prepare_dataset.py
+```powershell
+git pull
 ```
 
-### Step 3: Train YOLOv8
+### 2. Run the backend in a virtual environment
 
-```bash
-python scripts/train.py
-```
-
-### Step 4: Evaluate and generate confusion matrix
-
-```bash
-python scripts/evaluate.py
-```
-
-Generated outputs:
-- `ml_model/artifacts/best.pt`
-- `ml_model/artifacts/training_logs.csv`
-- `ml_model/artifacts/confusion_matrix.png`
-- `ml_model/artifacts/evaluation_metrics.json`
-
-## Part 2: Backend (FastAPI)
-
-### Install and run backend
-
-```bash
+```powershell
 cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
 pip install -r requirements.txt
-copy .env.example .env
-```
-
-Edit `.env` and set your DB credentials.
-
-Run API:
-
-```bash
+Copy-Item .env.example .env
 uvicorn app.main:app --reload --port 8000
 ```
 
-Health check:
-- `GET http://localhost:8000/health`
+If PowerShell activation is blocked, you can still use the venv directly:
 
-## Part 3: Assignment Engine
+```powershell
+cd backend
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
 
-Implemented rule:
+Backend health check:
 
-- If severity is `HIGH`: assign nearest contractor directly
-- Else use score:
+- `http://localhost:8000/health`
 
-$score = (distance * 0.7) + (workload * 0.3)$
+### 3. Run the frontend
 
-Distance uses Haversine formula.
+Open a second terminal:
 
-## Part 4: Database
-
-- Preferred DB: MySQL
-- SQL file: `sql/schema.sql`
-- Connection guide: `docs/DB_CONNECTION_GUIDE.md`
-
-Connection string example:
-
-`mysql+pymysql://username:password@localhost:3306/pothole_db`
-
-## Part 5: Frontend (React)
-
-### Install and run frontend
-
-```bash
+```powershell
 cd frontend
 npm install
-copy .env.example .env
+Copy-Item .env.example .env
 npm run dev
 ```
 
-Open:
+Frontend URL:
+
 - `http://localhost:5173`
 
-Panels included:
-- User panel: upload image + view submissions
-- Contractor panel: view assigned potholes + update status
-- Admin dashboard: stats + add contractors + override assignment
+### 4. Use the app
 
-## Part 6: Testing with Postman
+- User panel: upload image and view detection verdict/submission history
+- Contractor panel: see assigned potholes and update status
+- Admin panel: see stats, add contractors, and override assignments
 
-- Guide: `docs/API_TESTING.md`
-- Collection: `postman/sample_requests.json`
+## Backend Configuration
 
-## Part 7: Error Handling and Env Usage
+The backend reads values from `backend/.env`.
 
-- Backend validates missing records and invalid states with proper HTTP errors.
-- DB and model configuration are controlled through environment variables in `backend/.env`.
+Default `backend/.env.example`:
 
-## Part 8: Notes
+- `DATABASE_URL=sqlite:///./pothole.db`
+- `MODEL_PATH=../ml_model/artifacts/best.pt`
+- `UPLOAD_DIR=storage/uploads`
+- `OUTPUT_DIR=storage/outputs`
+- `DEFAULT_CONFIDENCE_THRESHOLD=0.30`
+- `CORS_ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173,http://localhost:5174,http://127.0.0.1:5174`
 
-- Train/evaluate steps require GPU for faster execution (CPU also works but slower).
-- The current evaluation script computes image-level binary metrics and confusion matrix.
+Notes:
+
+- SQLite is the default so the API can boot without MySQL.
+- If you want MySQL, update `DATABASE_URL` and make sure MySQL is running before starting the backend.
+- The backend expects the trained model at `ml_model/artifacts/best.pt`.
+
+## Frontend Configuration
+
+The frontend reads values from `frontend/.env`.
+
+Default `frontend/.env.example`:
+
+- `VITE_API_BASE_URL=http://localhost:8000`
+
+## ML Workflow
+
+Run this if you want to regenerate the YOLO dataset, retrain the model, or evaluate it.
+
+### 1. Create an ML virtual environment
+
+```powershell
+cd ml_model
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### 2. Prepare the YOLO dataset
+
+This converts VOC XML annotations into YOLO labels and creates train/val/test splits under `ml_model/data/`.
+
+```powershell
+python scripts/prepare_dataset.py
+```
+
+### 3. Train the model
+
+```powershell
+python scripts/train.py
+```
+
+Training writes to:
+
+- `ml_model/runs/`
+- `ml_model/artifacts/best.pt`
+- `ml_model/artifacts/training_logs.csv`
+
+### 4. Evaluate the model
+
+```powershell
+python scripts/evaluate.py
+```
+
+Evaluation writes to:
+
+- `ml_model/artifacts/confusion_matrix.png`
+- `ml_model/artifacts/evaluation_metrics.json`
+
+## Assignment Logic
+
+Implemented rule:
+
+- If severity is `HIGH`, assign the nearest active contractor directly
+- Otherwise use this score:
+
+`score = (distance * 0.7) + (workload * 0.3)`
+
+Distance is calculated with the Haversine formula.
+
+## Database
+
+### SQLite
+
+- Default local-development option
+- No extra service required
+- Backend creates tables automatically on startup
+
+### MySQL
+
+- Preferred if you want to use the SQL schema and a dedicated DB server
+- Schema file: `sql/schema.sql`
+- Guide: `docs/DB_CONNECTION_GUIDE.md`
+
+Example MySQL connection string:
+
+`mysql+pymysql://username:password@localhost:3306/pothole_db`
+
+## Testing
+
+- API testing guide: `docs/API_TESTING.md`
+- Postman collection: `postman/sample_requests.json`
+
+## Extra Documentation
+
+- `docs/DB_CONNECTION_GUIDE.md`
+- `docs/API_TESTING.md`
+- `docs/FILE_EXPLANATIONS.md`
+- `docs/ML_RESULTS_EXPLANATION.md`
+
+## Notes For Sharing With A Teammate
+
+- Commit `ml_model/artifacts/best.pt` if you want others to run detection without retraining
+- Commit `frontend/package-lock.json` so frontend installs stay consistent across laptops
+- Do not commit local venvs, logs, SQLite DB files, upload/output files, or training cache files
+- A fresh laptop still needs dependency installation even after `git pull`
 
 ## License
 
